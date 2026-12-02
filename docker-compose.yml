@@ -16,7 +16,7 @@ services:
       DB_PASSWORD: secret
       UPLOAD_DIR: storage/uploads
       MAX_UPLOAD_MB: "5"
-      MAIL_DELAY_SECONDS: ${MAIL_DELAY_SECONDS:-3}
+      SNS_TOPIC_ARN: ${SNS_TOPIC_ARN:-}
       AUTH_ENABLED: ${AUTH_ENABLED:-true}
     volumes:
       # Uploaded files survive container restarts.

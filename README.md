@@ -19,7 +19,7 @@ src/helpers.php                  config(), e(), view(), redirect(), flash(), tim
 src/csrf.php                     CSRF token for all forms
 src/auth.php                     current user, login/logout, AUTH_ENABLED switch
 src/storage.php                  save / delete / stream uploaded files (local disk)
-src/mailer.php                   simulated e-mail -> notifications table
+src/events.php                   publishes domain events to Amazon SNS (docs/events.md)
 src/capsules.php                 capsule queries, open_due_capsules(), access rules, validation
 src/controllers/                 one file per page group
 views/                           HTML templates (layout.php + one file per page)
@@ -137,7 +137,7 @@ set in `docker-compose.yml`. The code reads every setting with `config()` in
 | `DB_PASSWORD` | `secret` | |
 | `UPLOAD_DIR` | `storage/uploads` | Upload folder. A relative path starts at the project root. |
 | `MAX_UPLOAD_MB` | `5` | Maximum attachment size, in MB |
-| `MAIL_DELAY_SECONDS` | `3` | How long the simulated "send e-mail" step takes |
+| `SNS_TOPIC_ARN` | empty | SNS topic that receives the `capsule.sealed` event |
 | `AUTH_ENABLED` | `true` | `false`: no login, everybody is the built-in **Guest** user |
 
 PHP's own upload limits must be a bit larger than `MAX_UPLOAD_MB`, so that the app can show its

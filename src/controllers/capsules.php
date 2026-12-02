@@ -52,10 +52,15 @@ function capsules_store(): void
     $data['user_id'] = (int) $user['id'];
     $capsule = capsule_create($data);
 
-    // 3. "Send" the confirmation e-mail. This is the slow part of the request (see mailer.php).
+    // 3. Announce the event. The e-mail itself is sent later by the mailer Lambda
+    //    (SNS -> SQS -> Lambda, see docs/events.md), so the request does not wait for it.
     $recipient = $capsule['recipient_email'] ?? $user['email'];
-    $text = sprintf('Capsule "%s" was sealed for you until %s.', $capsule['title'], format_utc($capsule['open_at']));
-    mail_send($capsule, $recipient, $text);
+    try {
+        publish_capsule_sealed($capsule, $recipient);
+    } catch (Throwable $e) {
+        // The capsule is already saved; losing the e-mail must not break sealing.
+        error_log('publish capsule.sealed failed: ' . $e->getMessage());
+    }
 
     flash('success', 'Capsule sealed.');
     redirect('/capsules/' . $capsule['id']);
